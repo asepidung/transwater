@@ -3,6 +3,12 @@
 # Jalankan sebagai user situs:  bash ~/app/deploy/set-smtp.sh
 # Password diketik tersembunyi dan TIDAK ditampilkan atau dikirim ke mana pun selain file env.
 set -euo pipefail
+# Terminal web/sudo sering tidak memuat nvm, sehingga node dan pm2 tidak ditemukan.
+if ! command -v pm2 >/dev/null 2>&1; then
+  export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+  [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh" || true
+fi
+command -v node >/dev/null 2>&1 && command -v pm2 >/dev/null 2>&1 || { echo "node/pm2 tidak ditemukan. Jalankan sebagai user situs (mis. sudo -iu articprod)."; exit 1; }
 APP_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 ENV_FILE="${ENV_FILE:-$HOME/artic-data/.env.production}"
 [ -f "$ENV_FILE" ] || { echo "Env tidak ditemukan: $ENV_FILE"; exit 1; }
